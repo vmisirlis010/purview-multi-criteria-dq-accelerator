@@ -1,0 +1,52 @@
+flowchart TD
+    Business["👤 Business Users\nWrite rules, no code"]
+
+    subgraph Fabric["Microsoft Fabric"]
+        Rules[("📋 Rules Config\nWhat to check")]
+        Claims[("📦 Claims\nSource data")]
+        Ref[("📦 Policy Criteria\nReference attributes")]
+        Engine["⚙️ Rules Engine\nJoin · Match · Evaluate"]
+        Results[("✅ Results\nPass/Fail per record")]
+        Summary[("📊 Summary\nQuality scorecard")]
+    end
+
+    subgraph PurviewBlock["Microsoft Purview"]
+        Monitor["🛡️ Quality Monitoring\nScoring · Trending"]
+        AlertBlock["🔔 Alerts\nEmail on issues"]
+        ErrorDrill["🔍 Error Details\nFailed row drill-down"]
+    end
+
+    Regulators["📜 Regulators"]
+    Mgmt["📈 Management"]
+    Stewards["🔧 Data Stewards"]
+
+    Business --> Rules
+    Rules --> Engine
+    Claims --> Engine
+    Ref --> Engine
+    Engine --> Results
+    Engine --> Summary
+    Results --> Monitor
+    Summary --> Monitor
+    Monitor --> AlertBlock
+    Monitor --> ErrorDrill
+    AlertBlock --> Stewards
+    ErrorDrill --> Stewards
+    Monitor --> Regulators
+    Monitor --> Mgmt
+
+    style Fabric fill:#e6f3ff,stroke:#0078d4,stroke-width:3px,color:#333
+    style PurviewBlock fill:#ffe6f0,stroke:#cc0066,stroke-width:3px,color:#333
+    style Business fill:#fff3e6,stroke:#ff8c00,stroke-width:2px,color:#333
+    style Rules fill:#dce8f5,stroke:#0078d4,stroke-width:2px,color:#333
+    style Claims fill:#dce8f5,stroke:#0078d4,stroke-width:2px,color:#333
+    style Ref fill:#dce8f5,stroke:#0078d4,stroke-width:2px,color:#333
+    style Engine fill:#c5d5e8,stroke:#0058a3,stroke-width:3px,color:#333
+    style Results fill:#d5ecd5,stroke:#008000,stroke-width:2px,color:#333
+    style Summary fill:#d5ecd5,stroke:#008000,stroke-width:2px,color:#333
+    style Monitor fill:#f5d5e0,stroke:#cc0066,stroke-width:2px,color:#333
+    style AlertBlock fill:#f5d5e0,stroke:#cc0066,stroke-width:2px,color:#333
+    style ErrorDrill fill:#f5d5e0,stroke:#cc0066,stroke-width:2px,color:#333
+    style Regulators fill:#f5f5f5,stroke:#666,stroke-width:1px,color:#333
+    style Mgmt fill:#f5f5f5,stroke:#666,stroke-width:1px,color:#333
+    style Stewards fill:#f5f5f5,stroke:#666,stroke-width:1px,color:#333

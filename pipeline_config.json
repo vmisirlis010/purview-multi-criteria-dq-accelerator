@@ -1,0 +1,60 @@
+{
+    "pipeline_name": "DQ_Rules_Engine_Pipeline",
+    "description": "Metadata-driven Data Quality Rules Engine pipeline. Evaluates DQ rules defined as data against enriched records and produces detailed results for Purview monitoring.",
+    "activities": [
+        {
+            "name": "01_Generate_Sample_Data",
+            "type": "Notebook",
+            "notebook": "01_generate_sample_data",
+            "description": "Creates sample claims and policy criteria tables. Remove this activity in production — your real data tables replace these.",
+            "timeout": "00:10:00",
+            "retry": 0,
+            "depends_on": []
+        },
+        {
+            "name": "02_Setup_Rules_Config",
+            "type": "Notebook",
+            "notebook": "02_setup_rules_config",
+            "description": "Creates/updates the dq_rules_config table with initial rules. In production, this runs once or when rules need to be reset. Business users can also edit the table directly.",
+            "timeout": "00:10:00",
+            "retry": 0,
+            "depends_on": ["01_Generate_Sample_Data"]
+        },
+        {
+            "name": "03_DQ_Rules_Engine",
+            "type": "Notebook",
+            "notebook": "03_dq_rules_engine",
+            "description": "Core engine — matches records to rules, evaluates, and writes results. This is the main activity that runs on schedule.",
+            "timeout": "00:30:00",
+            "retry": 1,
+            "depends_on": ["02_Setup_Rules_Config"],
+            "parameters": {
+                "TARGET_TABLE": "claims",
+                "REFERENCE_TABLE": "policy_criteria",
+                "JOIN_KEY": "policy_id",
+                "RULES_TABLE": "dq_rules_config",
+                "RESULTS_TABLE": "dq_results"
+            }
+        },
+        {
+            "name": "04_DQ_Summary_Report",
+            "type": "Notebook",
+            "notebook": "04_dq_summary_report",
+            "description": "Generates summary metrics and writes dq_summary table for Purview consumption.",
+            "timeout": "00:10:00",
+            "retry": 0,
+            "depends_on": ["03_DQ_Rules_Engine"]
+        }
+    ],
+    "schedule": {
+        "frequency": "Daily",
+        "time": "06:00",
+        "timezone": "UTC",
+        "note": "Schedule after your ETL pipeline completes. Use a dependency trigger in production."
+    },
+    "production_notes": {
+        "remove_activity_01": "In production, remove 01_Generate_Sample_Data — your real tables replace the sample data.",
+        "remove_activity_02": "In production, 02_Setup_Rules_Config only needs to run once (initial setup) or when resetting rules. Business users maintain rules by editing the dq_rules_config table directly.",
+        "production_pipeline": "Production pipeline only needs activities 03 and 04, scheduled after ETL completion."
+    }
+}
